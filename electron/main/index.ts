@@ -32,10 +32,7 @@ app.whenReady().then(() => {
  * 所有窗口关闭事件
  */
 app.on('window-all-closed', () => {
-  // macOS 下除非用户明确退出，否则保持应用运行
-  if (process.platform !== 'darwin') {
-    app.quit()
-  }
+  app.quit()
 })
 
 /**
