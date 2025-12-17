@@ -19,34 +19,11 @@ export default defineConfig({
       '@electron': path.resolve(__dirname, 'electron')
     }
   },
-  // 开发服务器配置
-  server: {
-    port: 5173,
-    strictPort: true
-  },
   // 构建优化
   build: {
-    // 生产环境移除 console
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true
-      }
-    },
-    // 代码分割
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'vue-vendor': ['vue']
-        },
-        // 优化 chunk 命名
-        chunkFileNames: 'assets/js/[name]-[hash].js',
-        entryFileNames: 'assets/js/[name]-[hash].js',
-        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]'
-      }
-    },
-    // chunk 大小警告限制
-    chunkSizeWarningLimit: 1000
+    // 目标环境：Electron 使用较新的 Chromium，可直接使用 esnext
+    target: 'esnext',
+    // 确保输出目录在构建前清空
+    emptyOutDir: true
   }
 })

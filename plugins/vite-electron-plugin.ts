@@ -4,6 +4,7 @@ import { spawn } from 'cross-spawn'
 import { build } from 'esbuild'
 import { exec } from 'child_process'
 import * as os from 'os'
+import fs from 'fs'
 import path from 'path'
 
 interface ElectronPluginOptions {
@@ -110,6 +111,10 @@ export function electronPlugin(options: ElectronPluginOptions = {}): Plugin {
     const mainPath = path.resolve(process.cwd(), main)
     const outFile = path.resolve(process.cwd(), outDir, 'main/index.js')
 
+    // 获取 package.json 中的依赖
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8'))
+    const external = ['electron', ...Object.keys(pkg.dependencies || {})]
+
     try {
       await build({
         entryPoints: [mainPath],
@@ -117,7 +122,7 @@ export function electronPlugin(options: ElectronPluginOptions = {}): Plugin {
         platform: 'node',
         format: 'esm',
         target: 'node18',
-        external: ['electron'],
+        external,
         outfile: outFile,
         sourcemap: isDev,
         minify: !isDev,
@@ -140,6 +145,10 @@ export function electronPlugin(options: ElectronPluginOptions = {}): Plugin {
     const preloadPath = path.resolve(process.cwd(), preload)
     const outFile = path.resolve(process.cwd(), outDir, 'preload/index.js')
 
+    // 获取 package.json 中的依赖
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf-8'))
+    const external = ['electron', ...Object.keys(pkg.dependencies || {})]
+
     try {
       await build({
         entryPoints: [preloadPath],
@@ -147,7 +156,7 @@ export function electronPlugin(options: ElectronPluginOptions = {}): Plugin {
         platform: 'node',
         format: 'esm',
         target: 'node18',
-        external: ['electron'],
+        external,
         outfile: outFile,
         sourcemap: isDev,
         minify: !isDev
@@ -290,7 +299,12 @@ export function electronPlugin(options: ElectronPluginOptions = {}): Plugin {
 
         // 等待服务器监听后启动 Electron
         httpServer.once('listening', async () => {
-          console.log('📡 Vite 开发服务器已就绪')
+          // 动态获取实际端口
+          const address = httpServer.address()
+          const port = typeof address === 'string' ? 5173 : address?.port || 5173
+          viteDevServerUrl = `http://localhost:${port}`
+          
+          console.log(`📡 Vite 开发服务器已就绪 (URL: ${viteDevServerUrl})`)
           
           // 构建 Electron 进程
           await buildElectron()
